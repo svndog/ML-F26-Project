@@ -49,3 +49,47 @@ Easier collaboration. .py files merge and review cleanly in pull requests, while
 Notebooks stay readable. They become the story (plots, results, commentary) while the heavy logic sits in src/.
 
 It’s not required, and for a small project you can start with notebooks only and move code into src/ once you notice yourself copying it between notebooks.
+
+## How branches and merging work
+
+A branch is a separate line of work that doesn’t affect main until you merge it. The cycle looks like this:
+
+Start from fresh main:
+powershell
+   git checkout main
+   git pull
+Make a branch for your task:
+powershell
+   git checkout -b ewan/add-baseline-model
+Work and commit on that branch as many times as you like:
+powershell
+   git add src/models.py
+   git commit -m "Add logistic regression baseline"
+Push the branch (first time needs -u):
+powershell
+   git push -u origin ewan/add-baseline-model
+Open a pull request (PR) on GitHub. You’ll see a yellow banner with Compare & pull request. A PR is a proposal to merge your branch into main, with a place for teammates to review and comment.
+Merge it. After a teammate approves, click Merge pull request on GitHub. For a group project, the default merge option is fine. You can then click Delete branch.
+Sync your local main:
+powershell
+   git checkout main
+   git pull
+
+Now your local main includes the merged work. Start your next task from step 2.
+
+Merging happens on GitHub, not locally. The PR button does the merge, which is why you rarely need to run git merge yourself.
+
+Keeping your branch current. If your branch lives for a few days and main moves ahead because teammates merged things, bring those changes into your branch:
+
+powershell
+git checkout main
+git pull
+git checkout ewan/add-baseline-model
+git merge main
+
+If two people changed the same lines, GitHub (or Git locally) will report a merge conflict. That’s the situation where you open the file, pick which version to keep, delete the <<<<<<< markers, then git add the file and git commit. It’s less scary than it sounds, and I can walk you through one when it happens.
+
+Two things that save headaches:
+
+Run git status whenever you’re unsure. It tells you which branch you’re on and what’s changed.
+Keep branches small and short-lived so they rarely conflict. Merge often.

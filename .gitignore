@@ -3,6 +3,17 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Ewan's additions
+data/
+*.csv
+*.parquet
+models/
+*.pt
+*.pth
+*.ckpt
+.env
+.ipynb_checkpoints/
+
 # C extensions
 *.so
 

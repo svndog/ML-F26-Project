@@ -22,6 +22,12 @@ On repo page, click `Code` button, copy the URL, then in the terminal run:
    git clone https://github.com/<owner>/<repo>.git
    cd <repo>
 ```
+Then, in VSCode or whatever terminal you're using, run:
+```
+uv sync
+uv run ipython kernel install --user --name=ml-f26-project --display-name="Python (ML-F26-Project)"
+```
+This will intialize the ipykernel.
 ## Additional notes
 What src/ is for
 

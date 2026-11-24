@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use('QtAgg')
 import matplotlib.pyplot as plt
 
-data = pd.read_csv('forest_fires.csv')
+data = pd.read_csv('ScatterPlots/forest_fires.csv')
 X = data[['X']].X
 Y = data[['Y']].Y
 A = data[['area']].area

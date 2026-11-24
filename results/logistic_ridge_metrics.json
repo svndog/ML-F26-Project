@@ -1,0 +1,32 @@
+{
+  "classification": {
+    "best_params": {
+      "C": 0.001
+    },
+    "cv_auc": 0.5417273811459857,
+    "test_auc": 0.5433333333333332,
+    "test_accuracy": 0.5384615384615384,
+    "test_f1": 0.6883116883116883,
+    "majority_class_accuracy": 0.5192307692307693,
+    "confusion_matrix": [
+      [
+        3,
+        47
+      ],
+      [
+        1,
+        53
+      ]
+    ]
+  },
+  "regression": {
+    "best_params": {
+      "alpha": 10000.0
+    },
+    "cv_rmse": 1.2442048491040798,
+    "test_rmse": 1.3034732809410947,
+    "test_mae": 1.0619076718399216,
+    "test_r2": -0.05502777371295986,
+    "mean_only_test_rmse": 1.303156539406709
+  }
+}

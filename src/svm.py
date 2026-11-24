@@ -13,7 +13,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-from sklearn.model_selection import KFold
+from sklearn.model_selection import StratifiedKFold
 from sklearn.model_selection import GridSearchCV
 
 from data import *
@@ -33,13 +33,13 @@ X_train, X_test, Y_train, Y_test = train_test_split(X, Y, train_size=0.2, random
 pl = make_pipeline(StandardScaler(), SVC())
 
 # Set grid parameters
-param_grid = {"svc__kernel":["linear","rbf"], "svc__C": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100], "svc__gamma": ["scale", 100, 10, 1, 0.1, 0.01]}
+param_grid = {"svc__kernel":["linear","rbf"], "svc__C": [100, 150, 200, 250, 300], "svc__gamma": ["scale", 0.1, 0.01, 0.001]}
 
 # Define KFolds
-kf = KFold(n_splits=5, shuffle=True, random_state=25)
+kf = StratifiedKFold(n_splits=5, shuffle=True, random_state=25)
 
 # do grid search to tune hyperparameters
-grid = GridSearchCV(estimator=pl, param_grid=param_grid, cv=kf, scoring="accuracy", n_jobs=-1, return_train_score=True)
+grid = GridSearchCV(estimator=pl, param_grid=param_grid, cv=kf, scoring="f1", n_jobs=-1, return_train_score=True)
 
 grid.fit(X_train, Y_train)
 

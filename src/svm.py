@@ -27,16 +27,16 @@ Y = np.array(df["fire"])
 
 
 # Partition data into train and test
-X_train, X_test, Y_train, Y_test = train_test_split(X, Y, train_size=0.2, random_state=25, stratify=Y)
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=TEST_SIZE, random_state=SEED, stratify=Y)
 
 # Create SVM pipeline
 pl = make_pipeline(StandardScaler(), SVC())
 
 # Set grid parameters
-param_grid = {"svc__kernel":["linear","rbf"], "svc__C": [100, 150, 200, 250, 300], "svc__gamma": ["scale", 0.1, 0.01, 0.001]}
+param_grid = {"svc__kernel":["linear","rbf"], "svc__C": [1, 10, 50, 100, 150, 200], "svc__gamma": ["scale", 0.001, .0001, .00001, 1e-06]}
 
 # Define KFolds
-kf = StratifiedKFold(n_splits=5, shuffle=True, random_state=25)
+kf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
 
 # do grid search to tune hyperparameters
 grid = GridSearchCV(estimator=pl, param_grid=param_grid, cv=kf, scoring="f1", n_jobs=-1, return_train_score=True)

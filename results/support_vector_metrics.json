@@ -1,24 +1,24 @@
 {
   "classification": {
     "best_params": {
-      "estimator__C": 100,
-      "estimator__gamma": 0.001,
+      "estimator__C": 10.49195433226791,
+      "estimator__gamma": 0.003578792453502321,
       "estimator__kernel": "rbf"
     },
-    "cv_auc": 0.584166802190058,
-    "test_auc": 0.6896296296296297,
-    "test_accuracy": 0.6057692307692307,
-    "test_f1": 0.6870229007633588
+    "cv_auc": 0.6124638152545129,
+    "test_auc": 0.6566666666666666,
+    "test_accuracy": 0.6442307692307693,
+    "test_f1": 0.6991869918699187
   },
   "regression": {
     "best_params": {
-      "C": 10,
-      "gamma": "scale",
+      "C": 6627.89703598301,
+      "gamma": 0.5883596555133603,
       "kernel": "rbf"
     },
-    "cv_rmse": 1.2620326470703784,
-    "test_rmse": 1.2891934910945717,
-    "test_mae": 1.0245402899870324,
-    "test_r2": -0.0320383468697647
+    "cv_rmse": 1.24382886331134,
+    "test_rmse": 1.301703993543403,
+    "test_mae": 1.0569838090169679,
+    "test_r2": -0.052165604596356996
   }
 }

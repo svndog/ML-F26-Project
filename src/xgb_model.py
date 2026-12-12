@@ -4,6 +4,14 @@ Ewan's part of the XGBoost section.
 Kurt (tuning / CV) and Kofi (evaluation / SHAP) build on `prepare()`, 
 `make_dmatrix()` and the dicts returned by `run_classification` / `run_regression`.
 """
+
+from __future__ import annotations
+
+import json
+import sys
+
+
+import optuna
 import numpy as np
 import pandas as pd
 import xgboost as xgb
@@ -11,7 +19,7 @@ from sklearn.metrics import (accuracy_score, f1_score, mean_absolute_error,
                              mean_squared_error, r2_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
 
-from src.data import SEED, TEST_SIZE, N_FOLDS
+from src.data import SEED, RESULTS_DIR, TEST_SIZE, N_FOLDS, load_data, get_features
 
 # Only used if the data has these columns (the Kaggle file does).
 BASE_FEATURES = ['X', 'Y', 'month', 'day', 'FFMC', 'DMC', 'DC', 'ISI',
@@ -96,6 +104,55 @@ def prepare(df: pd.DataFrame, task: str, select: bool = True, top_k=None):
             'X_train': X_tr, 'X_test': X_te, 'y_train': y_tr, 'y_test': y_te,
             'features': selected, 'gain_share': share}
 
+def objective_clf(trial, dtrain, max_rounds, task):
+    """Define the objective function of the Bayesian Optimization"""
+    params = {
+      "objective": "binary:logistic",
+      "eval_metric": "auc",
+      "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.3, log=True),
+      "max_depth": trial.suggest_int("max_depth", 1, 3),
+      "min_child_weight": trial.suggest_int("min_child_weight", 5, 25),
+      "subsample": trial.suggest_float("subsample", 0.6, 1.0),
+      "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
+      "reg_alpha": trial.suggest_float("reg_alpha", 1e-3, 10.0, log=True),
+      "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 10.0, log=True),
+      "gamma": trial.suggest_float("gamma", 0.0, 5.0),
+      "seed": SEED,
+    }
+
+    cv = xgb.cv(params, dtrain, num_boost_round=max_rounds, nfold=N_FOLDS,
+                    stratified=(task == 'classification'), early_stopping_rounds=30,
+                    seed=SEED)
+    # Save the optimal boosting round on the trial for final training
+    best_round = int(cv["test-auc-mean"].idxmax() + 1)
+    trial.set_user_attr("best_round", best_round)
+
+    return float(cv["test-auc-mean"].max())
+
+def objective_reg(trial, dtrain, max_rounds, task):
+    """Define the objective function of the Bayesian Optimization"""
+    params = {
+      "objective": "reg:squarederror",
+      "eval_metric": "rmse",
+      "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.3, log=True),
+      "max_depth": trial.suggest_int("max_depth", 1, 3),
+      "min_child_weight": trial.suggest_int("min_child_weight", 5, 25),
+      "subsample": trial.suggest_float("subsample", 0.6, 1.0),
+      "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
+      "reg_alpha": trial.suggest_float("reg_alpha", 1e-3, 10.0, log=True),
+      "reg_lambda": trial.suggest_float("reg_lambda", 1e-3, 10.0, log=True),
+      "gamma": trial.suggest_float("gamma", 0.0, 5.0),
+      "seed": SEED,
+    }
+
+    cv = xgb.cv(params, dtrain, num_boost_round=max_rounds, nfold=N_FOLDS,
+                    stratified=(task == 'classification'), early_stopping_rounds=30,
+                    seed=SEED)
+    # Save the optimal boosting round on the trial for final training
+    best_round = int(cv["test-rmse-mean"].idxmax() + 1)
+    trial.set_user_attr("best_round", best_round)
+
+    return float(cv["test-rmse-mean"].max())
 
 # ---------------------------------------------------------------- baseline
 def _base_params(task: str) -> dict:
@@ -128,7 +185,25 @@ def _importances(model, features) -> pd.Series:
 def run_classification(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
     """Phase 1 baseline: fire (area > 0) vs. no fire."""
     prep = prepare(df, 'classification', select, top_k)
-    model, params, rounds, cv_auc = _fit_baseline(prep, 'classification')
+    dtrain = prep['dtrain']
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    sampler = optuna.samplers.TPESampler(n_startup_trials=25, seed=SEED)
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+    study.optimize(lambda trial: objective_clf(trial, dtrain, 1000, 'classification'), n_trials=80)
+
+    rounds = study.best_trial.user_attrs["best_round"]
+    cv_auc = study.best_value
+
+    params = {
+        **study.best_params,
+        "objective": "binary:logistic",
+        "eval_metric": "auc",
+        "seed": SEED,
+    }
+    model = xgb.train(
+        params=params, dtrain=dtrain, num_boost_round=rounds
+    )
+    # model, params, rounds, cv_auc = _fit_baseline(prep, 'classification')
     proba = model.predict(prep['dtest'])
     y_te = prep['y_test']
     return {'model': model, 'params': params, 'n_rounds': rounds,
@@ -143,7 +218,24 @@ def run_classification(df: pd.DataFrame, select: bool = True, top_k=None) -> dic
 def run_regression(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
     """Phase 2 baseline: ln(area + 1) given a fire occurred."""
     prep = prepare(df, 'regression', select, top_k)
-    model, params, rounds, cv_rmse = _fit_baseline(prep, 'regression')
+    dtrain = prep['dtrain']
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    sampler = optuna.samplers.TPESampler(n_startup_trials=25, seed=SEED)
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+    study.optimize(lambda trial: objective_reg(trial, dtrain, 1000, 'regression'), n_trials=80)
+
+    rounds = study.best_trial.user_attrs["best_round"]
+    cv_rmse = study.best_value
+    params = {
+            **study.best_params,
+            "objective": "reg:squarederror",
+            "eval_metric": "rmse",
+            "seed": SEED,
+        }
+    model = xgb.train(
+            params=params, dtrain=dtrain, num_boost_round=rounds
+        )
+    #model, params, rounds, cv_rmse = _fit_baseline(prep, 'regression')
     pred = model.predict(prep['dtest'])
     y_te = prep['y_test']
     return {'model': model, 'params': params, 'n_rounds': rounds,
@@ -153,3 +245,21 @@ def run_regression(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
             'test_r2': r2_score(y_te, pred),
             'importances': _importances(model, prep['features']),
             'y_test': y_te, 'pred_test': pred, 'prep': prep}
+
+def scalar_metrics(res: dict) -> dict:
+    """Drop the model object and importances so the rest is JSON-safe."""
+    return {k: v for k, v in res.items() if k not in ("model", "importances", "y_test", "pred_test", "proba_test", "prep")}
+
+
+def main(csv_path: str | None = None) -> None:
+    df = load_data(csv_path)
+    clf, reg = run_classification(df), run_regression(df)
+    out = {"classification": scalar_metrics(clf), "regression": scalar_metrics(reg)}
+    print(json.dumps(out, indent=2, default=float))
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "xgBoost.json").write_text(
+        json.dumps(out, indent=2, default=float))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

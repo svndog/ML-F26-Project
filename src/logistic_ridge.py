@@ -1,6 +1,7 @@
 """Logistic / ridge regression baselines for the dual-phase wildfire project (STAT 6655).
 
-Phase 1: L2-penalised logistic regression, fire (1) vs. no fire (0).
+Phase 1: L2-penalised logistic regression, burned area >= 100 m² (1) vs. < 100 m² (0).
+Every row of the data is a fire; area 0 means it burned less than 100 m² (Cortez and Morais, 2007).
 Phase 2: ridge regression on ln(area + 1), fire rows only.
 
 Penalty notation (use the same in the report and every figure)
@@ -176,13 +177,13 @@ def plot_logistic_tuning(res: dict, axes=None):
         _, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     t, lam = res["tuning"], res["best_lambda"]
     axes[0].errorbar(t["lambda"], t["cv_log_loss"], yerr=t["cv_log_loss_sd"], marker="o",
-                     capsize=3, label="CV mean +/- 1 SD (5 folds)")
+                     capsize=3, label="CV mean ± 1 SD (5 folds)")
     axes[0].axhline(res["null_cv_log_loss"], c="tab:red", ls=":",
                     label=f"Intercept-only model = {res['null_cv_log_loss']:.4f}")
     axes[0].set(ylabel="CV log loss (lower is better)",
                 title=f"Logistic regression, {PHASE1}:\nCV log loss across penalty λ (used for selection)")
     axes[1].errorbar(t["lambda"], t["cv_auc"], yerr=t["cv_auc_sd"], marker="o", capsize=3,
-                     label="CV mean +/- 1 SD (5 folds)")
+                     label="CV mean ± 1 SD (5 folds)")
     axes[1].axhline(0.5, c="tab:red", ls=":", label="No skill (AUC = 0.5)")
     axes[1].set(ylabel="CV AUC (higher is better)",
                 title=f"Logistic regression, {PHASE1}:\nCV AUC across penalty λ (not used for selection)")
@@ -198,7 +199,7 @@ def plot_ridge_tuning(res: dict, ax=None):
     ax = ax or plt.subplots(figsize=(6.5, 4.2))[1]
     t, lam = res["tuning"], res["best_lambda"]
     ax.errorbar(t["lambda"], t["cv_rmse"], yerr=t["cv_rmse_sd"], marker="o", capsize=3,
-                label="CV mean +/- 1 SD (5 folds)")
+                label="CV mean ± 1 SD (5 folds)")
     ax.axhline(res["mean_only_cv_rmse"], c="tab:red", ls=":",
                label=f"Mean-only model = {res['mean_only_cv_rmse']:.3f}")
     ax.axvline(lam, c="tab:green", ls="--", label=f"Selected λ = {lam:.3g}")
@@ -213,8 +214,8 @@ def plot_ridge_tuning(res: dict, ax=None):
 def plot_univariate(assoc: pd.DataFrame, axes=None):
     if axes is None:
         _, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
-    for ax, target, title in [(axes[0], "fire", "fire vs. no fire, all observations"),
-                              (axes[1], "ln(area + 1)", "ln(area + 1), fires only")]:
+    for ax, target, title in [(axes[0], "fire", "burned area ≥ 100 m² (yes/no), all fires"),
+                              (axes[1], "ln(area + 1)", "ln(area + 1), fires that burned ≥ 100 m²")]:
         a = assoc[assoc["target"] == target].reset_index(drop=True)
         ax.errorbar(a["r"], range(len(a)), xerr=[a["r"] - a["ci_low"], a["ci_high"] - a["r"]],
                     fmt="o", capsize=3)

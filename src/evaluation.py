@@ -40,8 +40,8 @@ from sklearn.model_selection import (KFold, RepeatedKFold,
 
 from src.data import N_FOLDS, SEED
 
-PHASE1 = "Phase 1 (fire vs. no fire)"
-PHASE2 = "Phase 2 (burn size, ln(area + 1))"
+PHASE1 = "Phase 1 (did the fire burn ≥ 100 m²?)"
+PHASE2 = "Phase 2 (burned area, ln(area + 1))"
 
 
 # --------------------------------------------------------------------------
@@ -137,11 +137,11 @@ def plot_probability_hist(res: dict, model_name: str, ax=None):
     ax = ax or plt.subplots(figsize=(6, 4))[1]
     p, y = res["p_test"], res["y_test"]
     bins = np.linspace(0, 1, 41)
-    ax.hist(p[y == 0], bins=bins, alpha=0.6, label="True class: no fire")
-    ax.hist(p[y == 1], bins=bins, alpha=0.6, label="True class: fire")
+    ax.hist(p[y == 0], bins=bins, alpha=0.6, label="True class: burned < 100 m²")
+    ax.hist(p[y == 1], bins=bins, alpha=0.6, label="True class: burned ≥ 100 m²")
     ax.axvline(res["threshold"], c="k", ls="--",
                label=f"Decision threshold = {res['threshold']:.3f}")
-    ax.set(xlabel="Predicted probability of fire", ylabel="Number of test observations",
+    ax.set(xlabel="Predicted probability of burning ≥ 100 m²", ylabel="Number of test observations",
            title=f"{model_name}, {PHASE1}:\npredicted probabilities on the test set")
     ax.legend(fontsize=8)
     return ax
@@ -232,7 +232,7 @@ def plot_tuning_curve(search, param: str, score_label: str, model_name: str,
     cvr = _cv_table(search, score_sign).sort_values(f"param_{param}")
     x = cvr[f"param_{param}"].astype(float)
     ax.errorbar(x, cvr["score"], yerr=cvr["std_test_score"], marker="o", capsize=3,
-                label="CV mean +/- 1 SD across 5 folds")
+                label="CV mean ± 1 SD across 5 folds")
     best = search.best_params_[param]
     ax.axvline(best, c="tab:green", ls="--", label=f"Selected: {param_label or param} = {best:.3g}")
     if baseline is not None:
@@ -341,7 +341,7 @@ def plot_shap(sv: pd.DataFrame, X: pd.DataFrame, model_name: str, phase: str,
     if axes is None:
         _, axes = plt.subplots(1, 2, figsize=(13, 4.8),
                                gridspec_kw={"width_ratios": [1, 1.5]})
-    unit = "log-odds of fire" if classification else "ln(area + 1)"
+    unit = "log-odds of burning ≥ 100 m²" if classification else "ln(area + 1)"
     order = sv.abs().mean().sort_values().index
     sv.abs().mean()[order].plot.barh(ax=axes[0])
     axes[0].set(xlabel=f"Mean |SHAP value| ({unit})",

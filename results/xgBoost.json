@@ -7,8 +7,8 @@
       "subsample": 0.9600425575150189,
       "colsample_bytree": 0.9719796473044888,
       "reg_alpha": 0.0013003105982656055,
-      "reg_lambda": 0.0059392250969362,
-      "gamma": 0.1870113993921328,
+      "reg_lambda": 0.0059392250969361885,
+      "gamma": 0.18701139939213274,
       "objective": "binary:logistic",
       "eval_metric": "auc",
       "seed": 42
@@ -43,19 +43,19 @@
   },
   "regression": {
     "params": {
-      "learning_rate": 0.23673641796292402,
+      "learning_rate": 0.2822779373778861,
       "max_depth": 3,
-      "min_child_weight": 20,
-      "subsample": 0.9649048000260952,
-      "colsample_bytree": 0.9912126060537899,
-      "reg_alpha": 0.0072596555147119,
-      "reg_lambda": 0.5238987540841535,
-      "gamma": 4.763181836073051,
+      "min_child_weight": 23,
+      "subsample": 0.8235861824840693,
+      "colsample_bytree": 0.7975760313553466,
+      "reg_alpha": 0.2334595692442044,
+      "reg_lambda": 2.045508576012696,
+      "gamma": 4.684242409136426,
       "objective": "reg:squarederror",
       "eval_metric": "rmse",
       "seed": 42
     },
-    "n_rounds": 3,
+    "n_rounds": 1,
     "features": [
       "is_weekend",
       "month_sin",
@@ -78,9 +78,9 @@
       "X",
       "wind"
     ],
-    "cv_rmse": 1.2651300656872038,
-    "test_rmse": 1.3382201827535118,
-    "test_mae": 1.1046613331383914,
-    "test_r2": -0.11202557917754885
+    "cv_rmse": 1.2257536453725861,
+    "test_rmse": 1.2979602969699555,
+    "test_mae": 1.072520167338085,
+    "test_r2": -0.04612225752435206
   }
 }

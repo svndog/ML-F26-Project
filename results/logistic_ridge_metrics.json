@@ -1,32 +1,143 @@
 {
   "classification": {
-    "best_params": {
-      "C": 0.001
-    },
-    "cv_auc": 0.5417273811459857,
-    "test_auc": 0.5433333333333332,
-    "test_accuracy": 0.5384615384615384,
-    "test_f1": 0.6883116883116883,
-    "majority_class_accuracy": 0.5192307692307693,
-    "confusion_matrix": [
-      [
-        3,
-        47
+    "best_lambda": 316.2277660168379,
+    "lambda_at_grid_edge": false,
+    "lambda_grid": [
+      0.0001,
+      1000000.0,
+      21
+    ],
+    "null_cv_log_loss": 0.6920885841930827,
+    "repeated_cv_auc_mean": 0.5366297808012095,
+    "repeated_cv_auc_sd": 0.052477067864629696,
+    "majority_class_test_accuracy": 0.5192307692307693,
+    "cv": {
+      "auc": 0.5238414175596917,
+      "log_loss": 0.6913673546841291,
+      "threshold": 0.5131634099844075,
+      "balanced_accuracy": 0.5397513630381651,
+      "accuracy": 0.549636803874092,
+      "sensitivity": 0.7546296296296297,
+      "specificity": 0.3248730964467005,
+      "confusion_matrix": [
+        [
+          64,
+          133
+        ],
+        [
+          53,
+          163
+        ]
       ],
-      [
-        1,
-        53
-      ]
-    ]
+      "n_predicted_fire": 296,
+      "n": 413
+    },
+    "test": {
+      "auc": 0.5518518518518518,
+      "log_loss": 0.6886078449651293,
+      "threshold": 0.5131634099844075,
+      "balanced_accuracy": 0.5588888888888889,
+      "accuracy": 0.5673076923076923,
+      "sensitivity": 0.7777777777777778,
+      "specificity": 0.34,
+      "confusion_matrix": [
+        [
+          17,
+          33
+        ],
+        [
+          12,
+          42
+        ]
+      ],
+      "n_predicted_fire": 75,
+      "n": 104
+    },
+    "test_at_0.5": {
+      "auc": 0.5518518518518518,
+      "log_loss": 0.6886078449651293,
+      "threshold": 0.5,
+      "balanced_accuracy": 0.5174074074074074,
+      "accuracy": 0.5288461538461539,
+      "sensitivity": 0.8148148148148148,
+      "specificity": 0.22,
+      "confusion_matrix": [
+        [
+          11,
+          39
+        ],
+        [
+          10,
+          44
+        ]
+      ],
+      "n_predicted_fire": 83,
+      "n": 104
+    }
   },
   "regression": {
-    "best_params": {
-      "alpha": 10000.0
+    "best_lambda": 100000000.0,
+    "lambda_at_grid_edge": true,
+    "lambda_grid": [
+      0.0001,
+      100000000.0,
+      25
+    ],
+    "train": {
+      "rmse": 1.244497699046943,
+      "mae": 0.9796463018298682,
+      "mean_only_rmse": 1.2444977981999883,
+      "mean_only_mae": 0.9796463753784722,
+      "skill_vs_mean_only": 7.967313842005552e-08,
+      "pred_sd": 3.634146319100011e-07,
+      "n": 216
     },
-    "cv_rmse": 1.2442048491040798,
-    "test_rmse": 1.3034732809410947,
-    "test_mae": 1.0619076718399216,
-    "test_r2": -0.05502777371295986,
-    "mean_only_test_rmse": 1.303156539406709
+    "cv": {
+      "rmse": 1.2512430379130457,
+      "mae": 0.9836559989369005,
+      "mean_only_rmse": 1.2444977981999883,
+      "mean_only_mae": 0.9796463753784722,
+      "skill_vs_mean_only": -0.005420049535494131,
+      "pred_sd": 0.04333563821144502,
+      "n": 216
+    },
+    "test": {
+      "rmse": 1.3031565710235506,
+      "mae": 1.06155738879669,
+      "mean_only_rmse": 1.303156539406709,
+      "mean_only_mae": 1.0615573529212963,
+      "skill_vs_mean_only": -2.426173728586889e-08,
+      "pred_sd": 3.6857275013708815e-07,
+      "n": 54
+    },
+    "unpenalised": {
+      "train": {
+        "rmse": 1.1226439545272846,
+        "mae": 0.8858426674580505,
+        "mean_only_rmse": 1.2444977981999883,
+        "mean_only_mae": 0.9796463753784722,
+        "skill_vs_mean_only": 0.09791406931289892,
+        "pred_sd": 0.537050142906123,
+        "n": 216
+      },
+      "cv": {
+        "rmse": 1.2846098676687303,
+        "mae": 1.0193519405749325,
+        "mean_only_rmse": 1.2444977981999883,
+        "mean_only_mae": 0.9796463753784722,
+        "skill_vs_mean_only": -0.03223153108567911,
+        "pred_sd": 0.6478032976783427,
+        "n": 216
+      },
+      "test": {
+        "rmse": 1.4451378452510677,
+        "mae": 1.1115293283734633,
+        "mean_only_rmse": 1.303156539406709,
+        "mean_only_mae": 1.0615573529212963,
+        "skill_vs_mean_only": -0.10895184235425681,
+        "pred_sd": 0.5900987322043284,
+        "n": 54
+      }
+    }
   }
 }

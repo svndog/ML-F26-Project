@@ -149,10 +149,10 @@ def objective_reg(trial, dtrain, max_rounds, task):
                     stratified=(task == 'classification'), early_stopping_rounds=30,
                     seed=SEED)
     # Save the optimal boosting round on the trial for final training
-    best_round = int(cv["test-rmse-mean"].idxmax() + 1)
+    best_round = int(cv["test-rmse-mean"].idxmin() + 1)  # lowest RMSE = best
     trial.set_user_attr("best_round", best_round)
 
-    return float(cv["test-rmse-mean"].max())
+    return float(cv["test-rmse-mean"].min())
 
 # ---------------------------------------------------------------- baseline
 def _base_params(task: str) -> dict:
@@ -212,7 +212,7 @@ def run_classification(df: pd.DataFrame, select: bool = True, top_k=None) -> dic
             'test_accuracy': accuracy_score(y_te, proba >= 0.5),
             'test_f1': f1_score(y_te, proba >= 0.5),
             'importances': _importances(model, prep['features']),
-            'y_test': y_te, 'proba_test': proba, 'prep': prep}
+            'y_test': y_te, 'proba_test': proba, 'prep': prep, 'study': study}
 
 
 def run_regression(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
@@ -221,7 +221,7 @@ def run_regression(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
     dtrain = prep['dtrain']
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     sampler = optuna.samplers.TPESampler(n_startup_trials=25, seed=SEED)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
+    study = optuna.create_study(direction="minimize", sampler=sampler)  # minimise RMSE
     study.optimize(lambda trial: objective_reg(trial, dtrain, 1000, 'regression'), n_trials=80)
 
     rounds = study.best_trial.user_attrs["best_round"]
@@ -244,11 +244,11 @@ def run_regression(df: pd.DataFrame, select: bool = True, top_k=None) -> dict:
             'test_mae': mean_absolute_error(y_te, pred),
             'test_r2': r2_score(y_te, pred),
             'importances': _importances(model, prep['features']),
-            'y_test': y_te, 'pred_test': pred, 'prep': prep}
+            'y_test': y_te, 'pred_test': pred, 'prep': prep, 'study': study}
 
 def scalar_metrics(res: dict) -> dict:
     """Drop the model object and importances so the rest is JSON-safe."""
-    return {k: v for k, v in res.items() if k not in ("model", "importances", "y_test", "pred_test", "proba_test", "prep")}
+    return {k: v for k, v in res.items() if k not in ("model", "importances", "y_test", "pred_test", "proba_test", "prep", "study")}
 
 
 def main(csv_path: str | None = None) -> None:

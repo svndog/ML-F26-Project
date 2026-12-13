@@ -141,6 +141,7 @@ def run_classification_opt(df: pd.DataFrame, param_grid: dict = CLF_DIST) -> dic
         "model": best,
         "best_params": study.best_params,
         "cv_auc": study.best_value,
+        "study": study,
         "test_auc": roc_auc_score(y_te, proba),
         "test_accuracy": accuracy_score(y_te, pred),
         "test_f1": f1_score(y_te, pred),
@@ -175,6 +176,7 @@ def run_regression(df: pd.DataFrame, param_grid: dict = REG_DIST) -> dict:
         "model": best,
         "best_params": search.best_params_,
         "cv_rmse": -search.best_score_,
+        "search": search,
         "test_rmse": float(np.sqrt(mean_squared_error(y_te, pred))),
         "test_mae": mean_absolute_error(y_te, pred),
         "test_r2": r2_score(y_te, pred),
@@ -185,7 +187,7 @@ def run_regression(df: pd.DataFrame, param_grid: dict = REG_DIST) -> dict:
 
 def scalar_metrics(res: dict) -> dict:
     """Drop the model object and importances so the rest is JSON-safe."""
-    return {k: v for k, v in res.items() if k not in ("model", "importances")}
+    return {k: v for k, v in res.items() if k not in ("model", "importances", "study", "search")}
 
 
 def main(csv_path: str | None = None) -> None:

@@ -1,10 +1,3 @@
-# ML-F26-Project
-Final group project for STAT6655 Fall 2026 course at Utah State University
-
-Ewan Schmelter [@svndog](https://github.com/svndog)  
-Worlazi Kofi Dzam [@Worlazidzam](https://github.com/Worlasidzam)  
-Kurt Olsen [@kurt-olsen](https://github.com/kurt-olsen)  
-
 ## Accessing the data
 Notebook imports Kaggle and stores data in local cache, so no need for a Google Drive link.
 

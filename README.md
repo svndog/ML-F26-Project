@@ -1,110 +1,46 @@
-# ML-F26-Project
-Final group project for STAT6655 Fall 2026 course at Utah State University
+# Dual-phase wildfire prediction in Montesinho Natural Park (STAT 6655)
 
-Ewan Schmelter [@svndog](https://github.com/svndog)  
-Worlazi Kofi Dzam [@Worlazidzam](https://github.com/Worlasidzam)  
-Kurt Olsen [@kurt-olsen](https://github.com/kurt-olsen)  
+Data: [Montesinho forest fire dataset (Kaggle)](https://www.kaggle.com/datasets/anitarostami/montesinho-forest-fire-prediction-dataset), 517 recorded fires, 10 predictors (the `FFMC` and `rain` columns are not in this version).
 
-## Accessing the data
-Notebook imports Kaggle and stores data in local cache, so no need for a Google Drive link.
+* **Phase 1** classifies whether a fire burned at least 100 m² (`area > 0` in the file).
+* **Phase 2** regresses ln(area + 1) on the fires that did.
 
-## Setting up 
-Install Git then set identity once:
-```
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
-Then login to GitHub on your computer.
-Then clone the repo:
-On repo page, click `Code` button, copy the URL, then in the terminal run:
-```
-   cd path/to/where/you/keep/projects
-   git clone https://github.com/<owner>/<repo>.git
-   cd <repo>
-```
-Then, in VSCode or whatever terminal you're using, run:
-```
-uv sync
-uv run ipython kernel install --user --name=ml-f26-project --display-name="Python (ML-F26-Project)"
-```
-This will intialize the ipykernel.
-## Additional notes
-What src/ is for
+Four methods: logistic / ridge regression, random forest, SVM (RBF kernel), XGBoost.
 
-src (short for “source”) is where reusable Python code lives, as .py files, as opposed to the exploratory work in notebooks. That typically means things like:
-```
-data.py: functions to load and clean the dataset
-models.py: model definitions or training functions
-utils.py: helpers like plotting or metric calculations
-```
-Then notebooks import from it instead of copy-pasting code:
-```
-python
-from src.data import load_dataset
-from src.models import train_baseline
+## Where to look
+**`notebooks/main_notebook.ipynb` is the single place for results.** It runs every model, evaluates them all the same way, and holds the figures, tables and discussion.
 
-df = load_dataset()
-model = train_baseline(df)
-```
-(If the import fails, run Jupyter from the repo root, or add the root to your path.)
+| Output | Location |
+|---|---|
+| Figures | `notebooks/figures/` |
+| Comparison tables and metrics | `results/` (`phase1_comparison.csv`, `phase2_comparison.csv`, `model_comparison.json`) |
 
-Why bother:  
+## Layout
+```
+src/data.py            shared data loading, seed (42), test size, CV folds
+src/eda.py             EDA figure and data summary table
+src/random_forests.py  random forest (Ewan)
+src/logistic_ridge.py  logistic / ridge regression (Kofi)
+src/svm.py             support vector machine (Kurt)
+src/xgb_model.py       XGBoost: features, selection (Ewan), Optuna tuning (Kurt)
+src/evaluation.py      shared evaluation, repeated CV, plots, SHAP (Kofi)
+notebooks/             main_notebook.ipynb (+ archive/ for older notebooks)
+results/               saved metrics
+```
+Every model uses the same split, seed and folds, so results are directly comparable. Do not re-implement loading or splitting: import from `src/data.py`.
 
-No duplicated code.  If three people each paste their own data-cleaning cell into their notebooks, you end up with three slightly different versions. One function in src/ means everyone uses the same one.  
+## Setup
+```bash
+pip install -r requirements.txt      # or: uv add -r requirements.txt
+```
+The data downloads automatically through `kagglehub` on first use. To use a local CSV instead, set `FOREST_FIRES_CSV=/path/to/forest_fires.csv` before starting Jupyter.
 
-Easier collaboration.  .py files merge and review cleanly in pull requests, while notebook JSON doesn’t.  
-
-Notebooks stay readable. They become the story (plots, results, commentary) while the heavy logic sits in src/.  
-
-## How branches and merging work
-
-A branch is a separate line of work that doesn’t affect main until you merge it. The cycle looks like this:
-
-Start from fresh main:
+## Run
+Open `notebooks/main_notebook.ipynb` from inside the `notebooks/` folder and run all cells (about 3 minutes). Each model can also be run on its own and writes a metrics JSON to `results/`:
+```bash
+python -m src.random_forests
+python -m src.logistic_ridge
+python -m src.svm
+python -m src.xgb_model
 ```
-powershell
-   git checkout main
-   git pull
-```
-Make a branch for the task:
-```
-powershell
-   git checkout -b ewan/add-baseline-model
-```
-Work and commit on that branch as many times as you like:
-```
-powershell
-   git add src/models.py
-   git commit -m "Add logistic regression baseline"
-```
-Push the branch (first time needs -u):
-```
-powershell
-   git push -u origin ewan/add-baseline-model
-```
-Open a pull request (PR) on GitHub. You’ll see a yellow banner with `Compare & pull request`. A PR is a proposal to merge your branch into main, with a place for teammates to review and comment. \
-Merge it. After a teammate approves, click `Merge pull` request on GitHub. For a group project, the default merge option is fine. You can then click `Delete` branch. \
-Sync your local main:
-```
-powershell
-   git checkout main
-   git pull
-```
-Now your local main includes the merged work. Start your next task from step 2.  
-
-Merging happens on GitHub, not locally. The PR button does the merge, which is why you rarely need to run git merge yourself.  
-
-Keeping your branch current. If your branch lives for a few days and main moves ahead because teammates merged things, bring those changes into your branch:
-```
-powershell
-git checkout main
-git pull
-git checkout ewan/add-baseline-model
-git merge main
-```
-If two people changed the same lines, GitHub (or Git locally) will report a merge conflict. That’s the situation where you open the file, pick which version to keep, delete the <<<<<<< markers, then git add the file and git commit. It’s less scary than it sounds.  
-
-Two things that save headaches:  
-
-Run git status whenever you’re unsure. It tells you which branch you’re on and what’s changed.  
-Keep branches small and short-lived so they rarely conflict. Merge often.  
+Runs are seeded, so the same package versions reproduce the same numbers.

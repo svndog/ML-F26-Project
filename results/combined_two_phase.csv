@@ -1,0 +1,17 @@
+Model,Prediction,rmse,mae
+Logistic + ridge,Expected value (p × size),1.425,1.193
+Logistic + ridge,"Hard gate (size if p ≥ threshold, else 0)",1.698,1.338
+Logistic + ridge,Baseline: predict 0,1.824,1.137
+Logistic + ridge,Baseline: training mean,1.427,1.193
+Random forest,Expected value (p × size),1.42,1.114
+Random forest,"Hard gate (size if p ≥ threshold, else 0)",1.692,1.103
+Random forest,Baseline: predict 0,1.824,1.137
+Random forest,Baseline: training mean,1.427,1.193
+SVM (RBF kernel),Expected value (p × size),1.449,1.204
+SVM (RBF kernel),"Hard gate (size if p ≥ threshold, else 0)",1.739,1.376
+SVM (RBF kernel),Baseline: predict 0,1.824,1.137
+SVM (RBF kernel),Baseline: training mean,1.427,1.193
+XGBoost,Expected value (p × size),1.536,1.24
+XGBoost,"Hard gate (size if p ≥ threshold, else 0)",1.804,1.318
+XGBoost,Baseline: predict 0,1.824,1.137
+XGBoost,Baseline: training mean,1.427,1.193

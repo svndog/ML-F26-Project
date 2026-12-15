@@ -1,19 +1,19 @@
 {
   "classification": {
     "params": {
-      "learning_rate": 0.2747112014560919,
-      "max_depth": 3,
-      "min_child_weight": 5,
-      "subsample": 0.9600425575150189,
-      "colsample_bytree": 0.9719796473044888,
-      "reg_alpha": 0.0013003105982656055,
-      "reg_lambda": 0.0059392250969362,
-      "gamma": 0.1870113993921328,
+      "learning_rate": 0.43344016079458875,
+      "max_depth": 4,
+      "min_child_weight": 12,
+      "subsample": 0.82436278185175,
+      "colsample_bytree": 0.6604676857700914,
+      "reg_alpha": 0.014997694383141382,
+      "reg_lambda": 0.003753165155435784,
+      "gamma": 0.7317824479483755,
       "objective": "binary:logistic",
       "eval_metric": "auc",
       "seed": 42
     },
-    "n_rounds": 78,
+    "n_rounds": 112,
     "features": [
       "X",
       "zone",
@@ -36,26 +36,26 @@
       "month",
       "month_cos"
     ],
-    "cv_auc": 0.5867016317016317,
-    "test_auc": 0.6081481481481482,
-    "test_accuracy": 0.625,
-    "test_f1": 0.6666666666666666
+    "cv_auc": 0.5791180137691765,
+    "test_auc": 0.5622222222222223,
+    "test_accuracy": 0.5384615384615384,
+    "test_f1": 0.5714285714285714
   },
   "regression": {
     "params": {
-      "learning_rate": 0.08046219115632536,
-      "max_depth": 5,
+      "learning_rate": 0.13193945639010063,
+      "max_depth": 7,
       "min_child_weight": 5,
-      "subsample": 0.7289371237905415,
-      "colsample_bytree": 0.7307436694184979,
-      "reg_alpha": 0.0015550051238341948,
-      "reg_lambda": 2.533613014001853,
-      "gamma": 0.661083752216422,
+      "subsample": 0.7506630187702971,
+      "colsample_bytree": 0.7697061767012351,
+      "reg_alpha": 0.0015196470309969622,
+      "reg_lambda": 0.2238491826908774,
+      "gamma": 0.22773213557704639,
       "objective": "reg:squarederror",
       "eval_metric": "rmse",
       "seed": 42
     },
-    "n_rounds": 8,
+    "n_rounds": 3,
     "features": [
       "is_weekend",
       "month_sin",
@@ -78,9 +78,9 @@
       "X",
       "wind"
     ],
-    "cv_rmse": 1.2209140572891453,
-    "test_rmse": 1.278095629378381,
-    "test_mae": 1.061588050741298,
-    "test_r2": -0.014346477848148353
+    "cv_rmse": 1.2177106134025508,
+    "test_rmse": 1.3090510555904555,
+    "test_mae": 1.0586779542782163,
+    "test_r2": -0.06407636422485252
   }
 }

@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.base import clone
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score, brier_score_loss,
                              confusion_matrix, log_loss, mean_absolute_error,
                              mean_squared_error, roc_auc_score, roc_curve)
 from sklearn.model_selection import (KFold, RepeatedKFold,
@@ -72,6 +72,7 @@ def classification_metrics(y, proba, threshold: float = 0.5) -> dict:
     return {
         "auc": roc_auc_score(y, proba),
         "log_loss": log_loss(y, np.clip(proba, 1e-15, 1 - 1e-15)),
+        "brier": brier_score_loss(y, proba),   # mean squared error of the probabilities
         "threshold": threshold,
         "balanced_accuracy": balanced_accuracy_score(y, pred),
         "accuracy": accuracy_score(y, pred),
@@ -370,6 +371,7 @@ def comparison_row(model_name: str, res: dict, phase: int) -> dict:
                 "Test balanced accuracy": res["test"]["balanced_accuracy"],
                 "Test sensitivity": res["test"]["sensitivity"],
                 "Test specificity": res["test"]["specificity"],
+                "Test Brier score": res["test"]["brier"],
                 "Threshold": res["threshold"]}
     return {"Model": model_name,
             "CV RMSE": res["cv"]["rmse"], "Test RMSE": res["test"]["rmse"],
@@ -450,3 +452,40 @@ def plot_roc_models(results: dict, which: str = "test", ax=None):
     ax.set_aspect("equal")
     ax.legend(loc="lower right", fontsize=8)
     return ax
+
+
+# --------------------------------------------------------------------------
+# Combined two-phase ("hurdle") evaluation
+# --------------------------------------------------------------------------
+def evaluate_hurdle(clf_res: dict, reg_estimator, Xr_tr: pd.DataFrame, Xr_te: pd.DataFrame,
+                    fire_tr, log_area_tr, log_area_te) -> dict:
+    """Score Phase 1 and Phase 2 together on the Phase 1 test fires.
+
+    In practice we do not know in advance whether a fire will burn >= 100 m2, so
+    the two phases must be combined into one prediction of ln(area + 1) for
+    every new fire. The Phase 2 model is refit on the fires above 100 m2 within
+    the Phase 1 TRAINING set only, so no Phase 1 test fire is used for fitting.
+
+    ``clf_res``  output of evaluate_classifier (test probabilities and threshold).
+    ``Xr_tr``    Phase 2 model inputs for the Phase 1 training rows.
+    ``Xr_te``    Phase 2 model inputs for the Phase 1 test rows.
+
+    Two combinations are scored, against two simple baselines:
+      expected value  p * mu        (probability times predicted size)
+      hard gate       mu if p >= threshold, else 0
+      baseline zero   0 for every fire
+      baseline mean   training mean of ln(area + 1) over all fires, zeros included
+    """
+    fire_tr = np.asarray(fire_tr).astype(bool)
+    reg = clone(reg_estimator).fit(Xr_tr[fire_tr], np.asarray(log_area_tr)[fire_tr])
+    mu = np.clip(reg.predict(Xr_te), 0, None)
+    p, thr, y = clf_res["p_test"], clf_res["threshold"], np.asarray(log_area_te)
+    preds = {
+        "Expected value (p × size)": p * mu,
+        "Hard gate (size if p ≥ threshold, else 0)": np.where(p >= thr, mu, 0.0),
+        "Baseline: predict 0": np.zeros_like(y),
+        "Baseline: training mean": np.full_like(y, float(np.mean(log_area_tr))),
+    }
+    out = {k: {"rmse": float(np.sqrt(np.mean((y - v) ** 2))),
+               "mae": float(np.mean(np.abs(y - v)))} for k, v in preds.items()}
+    return {"metrics": out, "preds": preds, "y": y, "n": int(len(y))}

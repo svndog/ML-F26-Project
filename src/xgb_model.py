@@ -1,8 +1,14 @@
-"""XGBoost starter: feature engineering, feature selection, DMatrix prep, baseline.
+"""XGBoost models for the dual-phase wildfire project (STAT 6655).
 
-Ewan's part of the XGBoost section. 
-Kurt (tuning / CV) and Kofi (evaluation / SHAP) build on `prepare()`, 
-`make_dmatrix()` and the dicts returned by `run_classification` / `run_regression`.
+Phase 1: did the fire burn >= 100 m2 (fire = 1)?  Phase 2: ln(area + 1), fire rows only.
+
+Feature engineering, feature selection and DMatrix prep: Ewan. Optuna tuning with
+xgb.cv: Kurt. Evaluation and SHAP live in src/evaluation.py (Kofi).
+
+Notebook:
+    from src.xgb_model import run_classification, run_regression
+CLI (from repo root):
+    python -m src.xgb_model [optional/path/to/forest_fires.csv]
 """
 
 from __future__ import annotations
@@ -21,7 +27,8 @@ from sklearn.model_selection import train_test_split
 
 from src.data import SEED, RESULTS_DIR, TEST_SIZE, N_FOLDS, load_data, get_features
 
-# Only used if the data has these columns (the Kaggle file does).
+# Only the columns present are used. The Kaggle file has no FFMC or rain,
+# so the model runs on the other 10 base predictors.
 BASE_FEATURES = ['X', 'Y', 'month', 'day', 'FFMC', 'DMC', 'DC', 'ISI',
                  'temp', 'RH', 'wind', 'rain']
 
@@ -39,9 +46,9 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     out['month_cos'] = np.cos(2 * np.pi * (df['month'] - 1) / 12)
     out['day_sin'] = np.sin(2 * np.pi * df['day'] / 7)
     out['day_cos'] = np.cos(2 * np.pi * df['day'] / 7)
-    # CHECK against load_data's day coding: this assumes Mon=1 ... Sun=7
+    # day is coded Mon=1 ... Sun=7 by src.data.load_data
     out['is_weekend'] = df['day'].isin([6, 7]).astype(int)
-    out['summer'] = df['month'].isin([6, 7, 8, 9]).astype(int)  # Jun-Sep, assumes Jan=1
+    out['summer'] = df['month'].isin([6, 7, 8, 9]).astype(int)  # Jun-Sep (month is 1-12, Jan=1)
 
     # Weather interactions
     out['temp_rh_ratio'] = df['temp'] / (df['RH'] + 1)     # hot and dry
@@ -74,11 +81,8 @@ def select_features(X_train: pd.DataFrame, y_train, task: str,
 
 # --------------------------------------------------------------- data prep
 def _split(df: pd.DataFrame, task: str):
-    """Train/test split.
-
-    TODO: swap for the shared split in src/data.py so XGBoost uses exactly the
-    same rows as RF / logistic-ridge / SVM. Phase 2 trains on fires only.
-    """
+    """Train/test split. Same seed, test size and stratification as the other
+    models, so the rows are identical. Phase 2 trains on fire rows only."""
     data = df[df['fire'] == 1] if task == 'regression' else df
     target = 'log_area' if task == 'regression' else 'fire'
     X = engineer_features(data)
@@ -257,7 +261,7 @@ def main(csv_path: str | None = None) -> None:
     out = {"classification": scalar_metrics(clf), "regression": scalar_metrics(reg)}
     print(json.dumps(out, indent=2, default=float))
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "xgBoost.json").write_text(
+    (RESULTS_DIR / "xgboost_metrics.json").write_text(
         json.dumps(out, indent=2, default=float))
 
 

@@ -54,6 +54,7 @@ def run_classification(df: pd.DataFrame, param_grid: dict = CLF_GRID) -> dict:
     pred = best.predict(X_te)
     return {
         "model": best,
+        "search": search,
         "best_params": search.best_params_,
         "cv_auc": search.best_score_,
         "test_auc": roc_auc_score(y_te, proba),
@@ -80,6 +81,7 @@ def run_regression(df: pd.DataFrame, param_grid: dict = REG_GRID) -> dict:
     pred = best.predict(X_te)
     return {
         "model": best,
+        "search": search,
         "best_params": search.best_params_,
         "cv_rmse": -search.best_score_,
         "test_rmse": float(np.sqrt(mean_squared_error(y_te, pred))),
@@ -91,8 +93,8 @@ def run_regression(df: pd.DataFrame, param_grid: dict = REG_GRID) -> dict:
 
 
 def scalar_metrics(res: dict) -> dict:
-    """Drop the model object and importances so the rest is JSON-safe."""
-    return {k: v for k, v in res.items() if k not in ("model", "importances")}
+    """Drop the model object, search object and importances so the rest is JSON-safe."""
+    return {k: v for k, v in res.items() if k not in ("model", "search", "importances")}
 
 
 def main(csv_path: str | None = None) -> None:

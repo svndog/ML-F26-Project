@@ -1,5 +1,9 @@
 # Dual-phase wildfire prediction in Montesinho Natural Park (STAT 6655)
 
+Ewan Schmelter [@svndog](https://github.com/svndog)  
+Worlazi Kofi Dzam [@Worlazidzam](https://github.com/Worlasidzam)  
+Kurt Olsen [@kurt-olsen](https://github.com/kurt-olsen)  
+
 Data: [Montesinho forest fire dataset (Kaggle)](https://www.kaggle.com/datasets/anitarostami/montesinho-forest-fire-prediction-dataset), 517 recorded fires, 10 predictors (the `FFMC` and `rain` columns are not in this version).
 
 * **Phase 1** classifies whether a fire burned at least 100 m² (`area > 0` in the file).

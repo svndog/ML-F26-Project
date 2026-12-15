@@ -1,0 +1,12 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+optuna
+xgboost
+kagglehub
+ipykernel
+# optional: nicer SHAP plots. If it is not installed, src/evaluation.py falls back to
+# XGBoost's built-in SHAP values.
+shap
